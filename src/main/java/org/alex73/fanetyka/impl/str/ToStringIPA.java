@@ -155,8 +155,6 @@ public class ToStringIPA extends ToStringBase {
         J, H, S, Z
     }
 
-    ;
-
     public class HukChars {
         boolean ipaStressBefore, spaceAfter, stress;
         int padzielPasla;
