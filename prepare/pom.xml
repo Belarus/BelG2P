@@ -1,0 +1,36 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.belarus</groupId>
+    <artifactId>linguistics.BelG2P.prepare</artifactId>
+    <version>${revision}</version>
+
+    <name>BelG2P prepare</name>
+    <description>Scripts for prepare data for BelG2P</description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.debug>true</maven.compiler.debug>
+        <revision>1.1.0-SNAPSHOT</revision>
+        <version.morfologik.fsa>2.2.0</version.morfologik.fsa>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.belarus</groupId>
+            <artifactId>linguistics.BelG2P</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.carrot2</groupId>
+            <artifactId>morfologik-fsa-builders</artifactId>
+            <version>${version.morfologik.fsa}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.belarus</groupId>
+            <artifactId>linguistics.grammardb.reader</artifactId>
+            <version>1.11.0</version>
+        </dependency>
+    </dependencies>
+</project>

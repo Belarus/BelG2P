@@ -1,33 +1,29 @@
 package org.alex73.fanetyka.impl;
 
+import org.alex73.fanetyka.config.TsvConfig;
+import org.alex73.fanetyka.processes.*;
+import org.alex73.fanetyka.utils.ReadResource;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.Collator;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 import java.util.function.Supplier;
-
-import org.alex73.fanetyka.config.TsvConfig;
-import org.alex73.fanetyka.processes.AhlusennieAzvancennie;
-import org.alex73.fanetyka.processes.Miakkasc;
-import org.alex73.fanetyka.processes.Pazicyjnyja;
-import org.alex73.fanetyka.processes.Prypadabniennie;
-import org.alex73.fanetyka.processes.Sprascennie;
-import org.alex73.fanetyka.processes.SypiacyjaSvisciacyja;
-import org.alex73.fanetyka.processes.Redukavanyja;
-import org.alex73.fanetyka.processes.UstaunyJ;
-import org.alex73.grammardb.GrammarFinder;
 
 /**
  * Configuration class for Fanetyka processes. This class initializes and
  * manages various phonetic processes and their configurations.
  */
 public class FanetykaConfig {
-    protected final GrammarFinder finder; // GrammarFinder instance for managing grammar-related operations.
+    public static final WordsInfo wordsInfo;
+
+    static {
+        try {
+            wordsInfo = new WordsInfo();
+        } catch (Exception ex) {
+            throw new ExceptionInInitializerError(ex);
+        }
+    }
 
     protected final ProcessPrykladyRunner processPryklady;
     protected final ProcessCrossRunner processMiakkasc;
@@ -44,8 +40,8 @@ public class FanetykaConfig {
 
     private final List<String> debugCases = new ArrayList<String>();
 
-    public FanetykaConfig(GrammarFinder finder) throws Exception {
-        this(finder, () -> loadBuiltinConfigs());
+    public FanetykaConfig() throws Exception {
+        this(() -> loadBuiltinConfigs());
     }
 
     public static Map<String, byte[]> loadBuiltinConfigs() {
@@ -60,12 +56,11 @@ public class FanetykaConfig {
         return configs;
     }
 
-    public FanetykaConfig(GrammarFinder finder, Map<String, byte[]> configs) throws Exception {
-        this(finder, () -> configs);
+    public FanetykaConfig(Map<String, byte[]> config) throws Exception {
+        this(() -> config);
     }
 
-    private FanetykaConfig(GrammarFinder finder, Supplier<Map<String, byte[]>> getConfigs) throws Exception {
-        this.finder = finder;
+    private FanetykaConfig(Supplier<Map<String, byte[]>> getConfigs) throws Exception {
         Map<String, byte[]> configs = getConfigs.get();
         this.processMiakkasc = new ProcessCrossRunner(Miakkasc.class, configs);
         this.processPryklady = new ProcessPrykladyRunner(configs);

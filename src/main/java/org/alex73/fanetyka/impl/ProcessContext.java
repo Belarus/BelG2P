@@ -23,6 +23,9 @@ public class ProcessContext {
 
     public void vydalicPierad(int offsetFromCurrent) {
         int pos = currentPosition + offsetFromCurrent;
+        if (pos >= 2) {
+            huki.get(pos - 2).padzielPasla |= huki.get(pos - 1).padzielPasla;
+        }
         huki.get(pos).zychodnyjaLitary = huki.get(pos - 1).zychodnyjaLitary + huki.get(pos).zychodnyjaLitary;
         huki.get(pos).debug = huki.get(pos - 1).debug || huki.get(pos).debug;
         huki.remove(pos - 1);

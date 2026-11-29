@@ -3,33 +3,22 @@ package org.alex73.fanetyka.impl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.alex73.fanetyka.Constants;
 import org.alex73.fanetyka.impl.Huk.BAZAVY_HUK;
 import org.alex73.fanetyka.impl.str.IPAReader;
 import org.alex73.fanetyka.impl.str.ToStringIPA;
-import org.alex73.fanetyka.utils.Amohrafy;
 import org.alex73.fanetyka.utils.ReadResource;
-import org.alex73.grammardb.GrammarDB2;
-import org.alex73.grammardb.GrammarFinder;
 import org.alex73.grammardb.StressUtils;
-import org.alex73.grammardb.WordMorphology;
-import org.alex73.grammardb.structures.Form;
-import org.alex73.grammardb.structures.Paradigm;
-import org.alex73.grammardb.structures.Variant;
 
 /**
  * Гэты клас адказвае за нармалізацыю слова і выцягванне дадатковай інфармацыі
  * пра слова(націскі, межы) з граматычнай базы.
  */
 public class WordInitialConverter {
-    public static final String usie_naciski = GrammarDB2.pravilny_nacisk + "\u00B4";
-    public static final String usie_apostrafy = GrammarDB2.pravilny_apostraf + "\'\u2019";
-
-    private final GrammarFinder finder;
     private final ILogging logger;
     public String word;
     private final WordInitialConverter nextWord;
@@ -38,14 +27,13 @@ public class WordInitialConverter {
     protected float debugPartBegin = 0, debugPartEnd = 0; // if debug, value will be from 0 to 1 - position in word
     private WordContext wordContext = new WordContext();
 
-    public WordInitialConverter(GrammarFinder finder, String wordToProcess, WordInitialConverter nextWord, ILogging logger) {
-        this.finder = finder;
+    public WordInitialConverter(String wordToProcess, WordInitialConverter nextWord, ILogging logger) {
         this.logger = logger;
         this.word = wordToProcess;
         this.nextWord = nextWord;
-        wordContext.word = wordToProcess;
+        wordContext.sourceWord = wordToProcess;
 
-        zamienaSimvalau();
+        debugSetup();
         fanetykaBazy();
         if (huki == null) { // фанетыка не ўзялася з базы
             String wlower = word.toLowerCase();
@@ -64,10 +52,9 @@ public class WordInitialConverter {
     }
 
     /**
-     * This method fixes stress chars and apostrophes to correct char code. Also, it
-     * retrieves debug positions.
+     * It stores debug positions.
      */
-    private void zamienaSimvalau() {
+    private void debugSetup() {
         int debugBegin = -1, debugEnd = -1;
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < word.length(); i++) {
@@ -77,21 +64,10 @@ public class WordInitialConverter {
             } else if (c == ')') {
                 debugEnd = s.length();
             } else {
-                if (usie_apostrafy.indexOf(c) >= 0) {
-                    c = GrammarDB2.pravilny_apostraf;
-                }
-                if (usie_naciski.indexOf(c) >= 0) {
-                    c = GrammarDB2.pravilny_nacisk;
-                }
                 s.append(c);
             }
         }
         word = s.toString();
-        String amohraf = Amohrafy.resolveAmohraf(word);
-        if (amohraf != null) {
-            logger.logPrepare("Аманімія націскаў, з файла амографаў: " + amohraf);
-            word = amohraf;
-        }
         if (word.length() >= 0) {
             if (debugBegin < 0 && debugEnd >= 0) {
                 debugBegin = 0;
@@ -266,7 +242,7 @@ public class WordInitialConverter {
                 novyHuk = new Huk("я", BAZAVY_HUK.а);
                 novyHuk.miakki = Huk.MIAKKASC_PAZNACANAJA;
                 break;
-            case GrammarDB2.pravilny_apostraf:
+            case Constants.APOSTRAF:
                 if (papiaredniHuk != null) {
                     papiaredniHuk.padzielPasla |= Huk.PADZIEL_APOSTRAF;
                 }
@@ -293,10 +269,9 @@ public class WordInitialConverter {
                     papiaredniHuk.padzielPasla |= Huk.PADZIEL_ZLUCOK;
                 }
                 break;
-            case GrammarDB2.pravilny_nacisk:
-            case '+':
-                if (papiaredniHuk == null || !Huk.halosnyja.contains(papiaredniHuk.bazavyHuk) || papiaredniHuk.padzielPasla == Huk.PADZIEL_ZLUCOK
-                        || papiaredniHuk.padzielPasla == Huk.PADZIEL_SLOVY) {
+            case Constants.NACISK:
+                if (papiaredniHuk == null || !Huk.halosnyja.contains(papiaredniHuk.bazavyHuk)
+                        || (papiaredniHuk.padzielPasla & (Huk.PADZIEL_ZLUCOK | Huk.PADZIEL_SLOVY)) != 0) {
                     if (!Huk.SKIP_ERRORS) {
                         throw new RuntimeException("Няправільная пазнака націску - пасля " + papiaredniHuk);
                     }
@@ -305,7 +280,7 @@ public class WordInitialConverter {
                 break;
             default:
                 if (!Huk.SKIP_ERRORS) {
-                    throw new RuntimeException("Невядомая літара: " + c);
+                    throw new RuntimeException("Невядомая літара: " + c+" \\u" + Integer.toHexString(c));
                 }
             }
             if (novyHuk != null) {
@@ -331,11 +306,15 @@ public class WordInitialConverter {
      * Калі ў базе прапісана адмысловая фанетыка для слова - выкарыстоўваем яе.
      */
     void fanetykaBazy() {
-        if (word.indexOf('ґ') > 0 || word.indexOf('Ґ') > 0) {
-            // калі ў слове ёсць 'ґ' - шукаем фанетыку ўсё ж для 'г'
-            word = word.toLowerCase().replace('ґ', 'г'); // TODO - толькі для пошуку фанетыкі і па базе. калі не знайшлі - захоўваем ґ
+        String fan = FanetykaConfig.wordsInfo.getFanietyka(word);
+        if (fan == null && (word.indexOf('ґ') >= 0 || word.indexOf('Ґ') >= 0)) {
+            // калі ў слове ёсць 'ґ' - шукаем фанетыку для 'г', не губляючы 'ґ' у word
+            String searchWord = word.replace('ґ', 'г').replace('Ґ', 'Г');
+            fan = FanetykaConfig.wordsInfo.getFanietyka(searchWord);
+            if (fan == null) {
+                fan = FanetykaConfig.wordsInfo.getFanietyka(searchWord.toLowerCase());
+            }
         }
-        String fan = finder.getFan(word);
         if (fan == null) {
             return;
         }
@@ -343,86 +322,58 @@ public class WordInitialConverter {
             logger.logPrepare("Адмысловая фанетыка з базы: " + fan);
         }
         huki = IPAReader.parseIpa(fan);
-        huki.getLast().padzielPasla |= Huk.PADZIEL_SLOVY;
+        for (Huk h : huki) {
+            h.wordContext = wordContext;
+        }
+        checkNextWord();
+        if (!huki.isEmpty()) {
+            huki.getLast().padzielPasla |= Huk.PADZIEL_SLOVY;
+            if (nextWord != null && appendToNextWord) {
+                huki.getLast().padzielPasla |= Huk.PADZIEL_PRYNAZOUNIK;
+            }
+        }
     }
 
     /**
      * Узяць слова з базы, калі ёсць.
      */
     String zBazy(String w) {
-        boolean pacatakUKarotki = word.toLowerCase().startsWith("ў");// слова пачынаецца на 'ў'
-
-        // шукаем усе падобныя формы з базы
-        List<WordMorphology> foundForms = new ArrayList<>();
-        for (Paradigm p : finder.getParadigms(word)) {
-            for (Variant v : p.getVariant()) {
-                for (Form f : v.getForm()) {
-                    if (f.getValue().isEmpty()) {
-                        continue;
-                    }
-                    if (compareWord(word, f.getValue())) {
-                        WordMorphology newWord = new WordMorphology(p, v, f);
-                        wordContext.amonimy.add(newWord);
-                        if (foundForms.stream().noneMatch(wm -> wm.compareTo(newWord) == 0)) {
-                            // калі такой формы яшчэ няма ў спісе - дадаем, але параўнанне - толькі па
-                            // тэксту формы
-                            foundForms.add(newWord);
-                        }
-                    }
-                }
-            }
+        boolean pacatakUKarotki;
+        if (w.startsWith("ў")) {
+            pacatakUKarotki = true;
+            w = "у" + w.substring(1);
+        } else if (w.startsWith("Ў")) {
+            pacatakUKarotki = true;
+            w = "У" + w.substring(1);
+        } else {
+            pacatakUKarotki = false;
         }
 
-        // спрабуем ўзяць форму дзе няма замены на г выбухны
-        wordContext.asnounaja = foundForms.stream().filter(wm -> wm.v.getZmienyFanietyki() == null).findFirst().orElse(null);
-        if (wordContext.asnounaja == null) {
-            // калі такой формы няма, спрабуем ўзяць любую форму
-            wordContext.asnounaja = foundForms.stream().findFirst().orElse(null);
-        }
+        String dbWord = w.replace('ґ', 'г').replace('Ґ', 'Г');
+        wordContext.grammarDbWord = dbWord;
+        wordContext.infoPrystauka = FanetykaConfig.wordsInfo.getPrystauki(dbWord);
+        wordContext.infoZmienyFanietyki = FanetykaConfig.wordsInfo.getZmienyFanietyki(dbWord);
+        wordContext.infoKa = FanetykaConfig.wordsInfo.hasKa(dbWord);
 
-        if (wordContext.asnounaja == null) {
-            if (logger != null) {
-                logger.logPrepare("Слова не знойдзена ў базе: " + w);
-            }
-            // не знайшлі ў базе - прастаўляем націскі на о, ё
-            int p = w.indexOf('о');
-            if (p < 0) {
-                p = w.indexOf('ё');
-            }
-            if (p >= 0) {
-                w = w.substring(0, p + 1) + GrammarDB2.pravilny_nacisk + w.substring(p + 1);
-                if (logger != null) {
-                    logger.logPrepare("Аўтаматычна пазначаныя націскі: " + w);
+        if (wordContext.infoPrystauka != null) {
+            // пазначаем прыстаўкі з базы, калі яны ёсць
+            String prefix = wordContext.infoPrystauka.replace("/", "").replace("|", "").replace("{", "").replace("}", "");
+            if (w.startsWith(prefix)) {
+                w = wordContext.infoPrystauka + w.substring(prefix.length());
+            } else if (dbWord.startsWith(prefix)) {
+                StringBuilder marked = new StringBuilder();
+                int wi = 0;
+                for (int i = 0; i < wordContext.infoPrystauka.length(); i++) {
+                    char pc = wordContext.infoPrystauka.charAt(i);
+                    if (pc == '/' || pc == '|' || pc == '{' || pc == '}') {
+                        marked.append(pc);
+                    } else {
+                        marked.append(w.charAt(wi++));
+                    }
                 }
-            } else if (!StressUtils.hasStress(w) && StressUtils.syllCount(w) == 1) {
-                // пазначаем націск у аднаскладовых
-                w = StressUtils.setStressFromStart(w, 0);
-                if (logger != null) {
-                    logger.logPrepare("Аўтаматычна пазначаныя націскі: " + w);
-                }
+                w = marked.append(w.substring(prefix.length())).toString();
             }
         } else {
-            if (foundForms.stream().map(f -> f.getFanetykaApplied()).distinct().count() > 1) {
-                // ці не ўсе аднолькавыя ?
-                if (logger != null) {
-                    logger.logPrepare("Аманімія для '" + w + "' з базы: " + foundForms);
-                }
-            }
-            w = wordContext.asnounaja.getFanetykaApplied(); // нават калі прыстаўкі не вызначаныя, могуць быць змены фанетыкі
-            if (logger != null) {
-                logger.logPrepare(
-                        "Націскі, пазначэнне ґ і прыставак з базы " + wordContext.asnounaja.p.getPdgId() + wordContext.asnounaja.v.getId() + ": " + w);
-            }
-            if (!StressUtils.hasStress(w) && StressUtils.syllCount(w) == 1) {
-                // пазначаем націск у аднаскладовых
-                w = StressUtils.setStressFromStart(w, 0);
-                if (logger != null) {
-                    logger.logPrepare("Аўтаматычна пазначаныя націскі: " + w);
-                }
-            }
-        }
-
-        if (wordContext.asnounaja == null || !wordContext.asnounaja.isMorphologyDefined()) {
             // пазначаем найбольш распаўсюджаныя прыстаўкі, калі ў базе няма інфармацыі
             String wUnstressed = StressUtils.unstress(w);
             String wUnstressedLowerCase = wUnstressed.toLowerCase();
@@ -436,7 +387,7 @@ public class WordInitialConverter {
                         char nextLetter2 = skipLength + 1 < wUnstressedLowerCase.length() ? wUnstressedLowerCase.charAt(skipLength + 1) : '\0';
                         if (p.beg.endsWith("й")) {
                             // прыстаўка
-                        } else if (nextLetter == GrammarDB2.pravilny_apostraf
+                        } else if (nextLetter == Constants.APOSTRAF
                                 && (nextLetter2 == 'е' || nextLetter2 == 'ё' || nextLetter2 == 'ю' || nextLetter2 == 'я')) {
                             // прыстаўкі перад еёюя - толькі калі ёсць апостраф, але калі прыстаўка не на -й
                             // і выпадае з гэтага раду, бо ёсць заінелы. але заезджаны
@@ -464,6 +415,14 @@ public class WordInitialConverter {
             }
         }
 
+        // змены фанетыкі з базы
+        if (wordContext.infoZmienyFanietyki != null) {
+            int p = wordContext.infoZmienyFanietyki.indexOf(':');
+            if (p > 0) {
+                w = w.replace(wordContext.infoZmienyFanietyki.substring(0, p), wordContext.infoZmienyFanietyki.substring(p + 1));
+            }
+        }
+
         // калі слова пычынаецца з прыстаўкі са злучком, мяняем злучок на '/' каб
         // апрацоўвалася як падзел прыстаўкі, а не злучок
         String wUnstressedLowerCase = StressUtils.unstress(w).toLowerCase();
@@ -481,55 +440,6 @@ public class WordInitialConverter {
         }
 
         return w;
-    }
-
-    /**
-     * Параўноўвае слова з формай з базы каб вызначыць - ці яны супадаюць.
-     */
-    private boolean compareWord(String inputWord, String grammarDbWord) {
-        int ii = 0, ig = 0;
-        char ci, cg;
-        while (true) {
-            try {
-                ci = inputWord.charAt(ii);
-            } catch (StringIndexOutOfBoundsException ex) {
-                ci = 0;
-            }
-            try {
-                cg = grammarDbWord.charAt(ig);
-            } catch (StringIndexOutOfBoundsException ex) {
-                cg = 0;
-            }
-            if (ci == 0 && cg == 0) {
-                return true;
-            }
-            if (Character.isLowerCase(ci) && Character.isUpperCase(cg)) {
-                return false;
-            }
-            ci = Character.toLowerCase(ci);
-            cg = Character.toLowerCase(cg);
-            if (ii == 0 && ci == 'ў') {
-                ci = 'у';
-            }
-            if (cg == '+') {
-                cg = GrammarDB2.pravilny_nacisk;
-            }
-            if (cg == 'ґ' && ci == 'г') {
-                ci = 'ґ';
-            }
-            if (ci == GrammarDB2.pravilny_nacisk && cg != GrammarDB2.pravilny_nacisk) {
-                return false;
-            }
-            if (ci != GrammarDB2.pravilny_nacisk && cg == GrammarDB2.pravilny_nacisk) {
-                ig++;
-                continue;
-            }
-            if (ci != cg) {
-                return false;
-            }
-            ii++;
-            ig++;
-        }
     }
 
     static class Prystauka implements Comparable<Prystauka> {

@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.alex73.grammardb.GrammarDB2;
+import org.alex73.fanetyka.Constants;
 import org.alex73.grammardb.StressUtils;
 
 public class Amohrafy {
@@ -16,7 +16,7 @@ public class Amohrafy {
                 new InputStreamReader(Amohrafy.class.getResourceAsStream("amohrafy_naciski.txt"), StandardCharsets.UTF_8))) {
             String s;
             while ((s = rd.readLine()) != null) {
-                s = s.replaceAll("#.*", "").trim().replace('+', GrammarDB2.pravilny_nacisk);
+                s = s.replaceAll("#.*", "").trim().replace('+', Constants.NACISK);
                 if (!s.isEmpty()) {
                     naciski.put(StressUtils.unstress(s).toLowerCase(), s);
                 }

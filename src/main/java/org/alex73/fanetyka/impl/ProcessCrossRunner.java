@@ -114,11 +114,7 @@ public class ProcessCrossRunner implements IProcess {
 
     public static boolean miazaUsiaredzinieSlova(Huk h1, Huk h2, ILogging log, String debugHuki) {
         // ці ёсць мяжа ?
-        switch (h1.padzielPasla) {
-        case Huk.PADZIEL_KARANI:// TODO зліць межы ?
-        case Huk.PADZIEL_PRYSTAUKA:
-        case Huk.PADZIEL_PRYNAZOUNIK:
-        case Huk.PADZIEL_APOSTRAF:
+        if ((h1.padzielPasla & (Huk.PADZIEL_KARANI | Huk.PADZIEL_PRYSTAUKA | Huk.PADZIEL_PRYNAZOUNIK | Huk.PADZIEL_APOSTRAF)) != 0) {
             return true;
         }
         if (debugHuki != null && log != null) {
@@ -129,9 +125,7 @@ public class ProcessCrossRunner implements IProcess {
 
     public static boolean miazaSlou(Huk h1, Huk h2, ILogging log, String debugHuki) {
         // ці ёсць мяжа ?
-        switch (h1.padzielPasla) {
-        case Huk.PADZIEL_ZLUCOK:
-        case Huk.PADZIEL_SLOVY:
+        if ((h1.padzielPasla & (Huk.PADZIEL_ZLUCOK | Huk.PADZIEL_SLOVY)) != 0 && (h1.padzielPasla & Huk.PADZIEL_PRYNAZOUNIK) == 0) {
             return true;
         }
         if (debugHuki != null && log != null) {

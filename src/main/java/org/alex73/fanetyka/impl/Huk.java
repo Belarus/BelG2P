@@ -81,7 +81,7 @@ public class Huk implements Cloneable {
      * Гэты гук аддзелены ад наступнага.
      */
     public int padzielPasla;
-    public WordContext wordContext; // спасылка на граматычную базу
+    public WordContext wordContext;
 
     public static boolean SKIP_ERRORS = false; // не спыняць працу пры памылках канвертавання
     public boolean debug; // debug not applied processes

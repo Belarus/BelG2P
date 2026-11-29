@@ -102,7 +102,7 @@ public class Fanetyka3 {
         for (int i = inputWords.size() - 1; i >= 0; i--) {
             // апрацоўваем словы, ад канца да пачатку,
             // бо патрэбна спасылка на наступнае слова
-            WordInitialConverter w = new WordInitialConverter(config.finder, inputWords.get(i), nextWord, logPhenomenon);
+            WordInitialConverter w = new WordInitialConverter(inputWords.get(i), nextWord, logPhenomenon);
             words.add(w);
             nextWord = w;
         }
@@ -128,12 +128,13 @@ public class Fanetyka3 {
         for (int i = 0; i < huki.size() - 1; i++) {
             Huk h = huki.get(i);
             if ("е".equals(h.zychodnyjaLitary) && !h.stress) { // ненаціскны 'е'
-                if (!JAKANNIE_WORDS.contains(h.wordContext.word.toLowerCase())) {
+                if (h.wordContext == null || h.wordContext.sourceWord == null
+                        || !JAKANNIE_WORDS.contains(h.wordContext.sourceWord.toLowerCase())) {
                     continue; // не прыназоўнік "не" ці "без"
                 }
                 boolean change = false;
                 // шукаем наступны галосны
-                for (int j = i + 1; j < huki.size() - 1; j++) {
+                for (int j = i + 1; j < huki.size(); j++) {
                     if (Huk.halosnyja.contains(huki.get(j).bazavyHuk)) {
                         // знайшлі наступны галосны
                         if (huki.get(j).stress) {
@@ -146,7 +147,7 @@ public class Fanetyka3 {
                 if (change) {
                     h.bazavyHuk = BAZAVY_HUK.а;
                     if (logPhenomenon != null) {
-                        logPhenomenon.logPrepare("Яканне ў '" + h.wordContext.word + "' перад словам з націскам на першы склад");
+                        logPhenomenon.logPrepare("Яканне ў '" + h.wordContext.sourceWord + "' перад словам з націскам на першы склад");
                     }
                 }
             }

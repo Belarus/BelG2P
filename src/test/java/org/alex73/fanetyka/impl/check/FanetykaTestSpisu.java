@@ -1,38 +1,35 @@
 package org.alex73.fanetyka.impl.check;
 
+import org.alex73.fanetyka.Constants;
 import org.alex73.fanetyka.impl.Fanetyka3;
 import org.alex73.fanetyka.impl.FanetykaConfig;
 import org.alex73.fanetyka.impl.str.ToStringIPAOldStress;
-import org.alex73.grammardb.GrammarDB2;
-import org.alex73.grammardb.GrammarFinder;
+import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class FanetykaTestSpisu {
-    private final GrammarFinder finder;
     private final List<String> in;
     private final Set<String> excludes;
     public final List<String> noErrors = new ArrayList<>();
 
     /**
-     * Запуск тэста, які правярае адпаведнасць фанетыкі з спісам ужо спраўджанага.
+     * тэст, які правярае адпаведнасць фанетыкі з спісам ужо спраўджанага.
      */
-    public static void main(String[] args) throws Exception {
-        String GRAMMAR_DB_DIR = System.getenv("GRAMMAR_DB_DIR");
-        if (GRAMMAR_DB_DIR == null) {
-            throw new Exception("GRAMMAR_DB_DIR environment variable is not set");
-        }
-        GrammarDB2 db = GrammarDB2.initializeFromDir(GRAMMAR_DB_DIR);
-        GrammarFinder finder = new GrammarFinder(db);
-        List<String> results = new FanetykaTestSpisu(finder).test(null, null);
+    @Test
+    void spraudzana() throws Exception {
+        List<String> results = new FanetykaTestSpisu().test(null, null);
         if (!results.isEmpty()) {
             for (String result : results) {
                 System.out.println(result);
             }
         }
+        assertEquals(0, results.size(), "Колькасць памылак: " + results.size());
     }
 
     static class InOut {
@@ -63,8 +60,15 @@ public class FanetykaTestSpisu {
             InOut line = new InOut();
             line.lineIndex = i;
 
-            line.word = s.substring(0, p).trim().replaceFirst("^\\[?[0-9]+[абab]?\\.\\]?", "").trim()
-                    .replace("%", GrammarDB2.pravilny_nacisk + "").replace("ё", "ё´").replace("´´", "´").replace("!", "").replace("?", "").replace("@", "");
+            line.word = s.substring(0, p).trim()
+                    .replaceFirst("^\\[?[0-9]+[абab]?\\.\\]?", "").trim()
+                    .replace('%', Constants.NACISK)
+                    .replace("ё", "ё"+Constants.NACISK)
+                    .replace("" + Constants.NACISK + Constants.NACISK, "" + Constants.NACISK)
+                    .replace('\'', Constants.APOSTRAF)
+                    .replace("!", "")
+                    .replace("?", "")
+                    .replace("@", "");
             if (excludes.contains(line.word)) {
                 continue;
             }
@@ -79,14 +83,13 @@ public class FanetykaTestSpisu {
         return result;
     }
 
-    public FanetykaTestSpisu(GrammarFinder finder) throws Exception {
-        this.finder = finder;
+    public FanetykaTestSpisu() throws Exception {
         in = load("spraudzana.txt");
         excludes = new HashSet<>(load("spraudzanaSkip.txt"));
     }
 
     public List<String> test(Map<String, byte[]> tables, String debugRuleName) throws Exception {
-        FanetykaConfig config = tables != null ? new FanetykaConfig(finder, tables) : new FanetykaConfig(finder);
+        FanetykaConfig config = tables != null ? new FanetykaConfig(tables) : new FanetykaConfig();
 
         List<InOut> data = readSparaudzanaje(in, excludes);
 

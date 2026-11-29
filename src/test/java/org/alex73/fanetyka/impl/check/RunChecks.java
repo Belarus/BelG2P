@@ -2,8 +2,7 @@ package org.alex73.fanetyka.impl.check;
 
 import org.alex73.fanetyka.impl.Fanetyka3;
 import org.alex73.fanetyka.impl.FanetykaConfig;
-import org.alex73.grammardb.GrammarDB2;
-import org.alex73.grammardb.GrammarFinder;
+import org.alex73.fanetyka.utils.ReadResource;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -46,9 +45,7 @@ public class RunChecks {
             if (GRAMMAR_DB_DIR == null) {
                 throw new Exception("GRAMMAR_DB_DIR environment variable is not set");
             }
-            GrammarDB2 db = GrammarDB2.initializeFromDir(GRAMMAR_DB_DIR);
-            GrammarFinder finder = new GrammarFinder(db);
-            FanetykaConfig config = new FanetykaConfig(finder);
+            FanetykaConfig config = new FanetykaConfig();
 
             // Паралельны разлік фанетыкі і паслядоўны запіс вынікаў і разыходжанняў
             in.lines().parallel().map(line -> {

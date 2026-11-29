@@ -7,6 +7,6 @@ import org.junit.jupiter.api.Test;
 public class FanetykaConfigTest {
     @Test
     public void testProcessCasesMatchTsvConfigs() {
-        assertDoesNotThrow(() -> new FanetykaConfig(null));
+        assertDoesNotThrow(() -> new FanetykaConfig());
     }
 }
