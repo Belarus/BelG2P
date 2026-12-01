@@ -2,7 +2,6 @@ package org.alex73.fanetyka.impl;
 
 import org.alex73.fanetyka.config.TsvConfig;
 import org.alex73.fanetyka.processes.*;
-import org.alex73.fanetyka.utils.ReadResource;
 
 import java.io.IOException;
 import java.io.InputStream;
