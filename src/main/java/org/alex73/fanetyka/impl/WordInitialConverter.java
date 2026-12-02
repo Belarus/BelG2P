@@ -36,16 +36,7 @@ public class WordInitialConverter {
         debugSetup();
         fanetykaBazy();
         if (huki == null) { // фанетыка не ўзялася з базы
-            String wlower = word.toLowerCase();
-            if (wlower.equals("ў") || NIENACISKNYJA.contains(wlower)) {
-                // Простыя ненаціскныя словы - не бяром націск і прыстаўкі з базы.
-                if (logger != null) {
-                    logger.logPrepare("Слова '" + word + "' - у спісе ненаціскных, не бяром націск і прыстаўкі з базы");
-                }
-            } else {
-                // Звычайныя словы - глядзім базу.
-                word = zBazy(word);
-            }
+            word = zBazy(word);
             checkNextWord();
             stvarajemBazavyjaHuki();
         }
@@ -459,7 +450,6 @@ public class WordInitialConverter {
 
     static final List<Prystauka> PRYSTAUKI;
     static final List<String> PRYSTAUKI_ZLUCOK;
-    static final Set<String> NIENACISKNYJA;
 
     static {
         Pattern RE_P = Pattern.compile("(.+)=(.*)");
@@ -481,13 +471,5 @@ public class WordInitialConverter {
         }).filter(p -> p != null).sorted().toList();
 
         PRYSTAUKI_ZLUCOK = ReadResource.readLines(WordInitialConverter.class, "prystauki_zlucok.txt").toList();
-
-        NIENACISKNYJA = ReadResource.readLines(WordInitialConverter.class, "nienacisknyja.txt").map(s -> {
-            Matcher m = RE_N.matcher(s);
-            if (!m.matches()) {
-                throw new ExceptionInInitializerError(s);
-            }
-            return m.group(1);
-        }).collect(Collectors.toUnmodifiableSet());
     }
 }

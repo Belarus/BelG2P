@@ -46,7 +46,7 @@ public class FanetykaConfig {
     public static Map<String, byte[]> loadBuiltinConfigs() {
         Map<String, byte[]> configs = new TreeMap<>();
         for (String t : CONFIG_NAMES) {
-            try (InputStream in = TsvConfig.class.getResourceAsStream("/" + t + ".tsv")) {
+            try (InputStream in = TsvConfig.class.getResourceAsStream("/org/alex73/fanetyka/impl/tables/" + t + ".tsv")) {
                 configs.put(t, in.readAllBytes());
             } catch (IOException ex) {
                 throw new RuntimeException("Can't read /" + t + ".tsv from jar");
