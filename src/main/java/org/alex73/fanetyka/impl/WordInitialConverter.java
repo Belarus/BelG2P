@@ -396,7 +396,6 @@ public class WordInitialConverter {
                         if (logger != null) {
                             logger.logPrepare("Мяркуем, што прыстаўка ці першы корань '" + p.result + "'");
                         }
-                        w = StressUtils.setUsuallyStress(w);
                         boolean[] stresses = StressUtils.getStressMap(w);
                         wUnstressed = p.result + wUnstressed.substring(skipLength);
                         w = StressUtils.applyStressMap(wUnstressed, stresses);

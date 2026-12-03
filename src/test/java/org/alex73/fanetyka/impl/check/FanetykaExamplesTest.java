@@ -6,6 +6,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.alex73.fanetyka.Constants;
 import org.alex73.fanetyka.config.Case;
 import org.alex73.fanetyka.impl.Fanetyka3;
 import org.alex73.fanetyka.impl.FanetykaConfig;
@@ -32,7 +33,7 @@ public class FanetykaExamplesTest {
                     fan.setDebugRuleName(ex.caseName);
                     List<String> words = new ArrayList<>();
                     for (String w : ex.word.split("\\s+")) {
-                        w = w.replace('\u00B4', '\u0301');
+                        w = w.replace('\u00B4', Constants.NACISK).replace('\'', Constants.APOSTRAF);
                         words.add(w);
                     }
                     try {
