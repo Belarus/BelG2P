@@ -48,35 +48,23 @@ public class ToStringIPA extends ToStringBase {
         }
 
         // для ўсіх націскаў шукаем пачатак складу і ставім там ipaStressBefore
-        StringBuilder pattern = new StringBuilder();
         for (int i = 0; i < hs.size(); i++) {
             HukChars h = hs.get(i);
             if (h.stress) {
                 // шукаем пачатак складу
                 int syllStart = getSyllStart(hs, i);
-                pattern.setLength(0);
-                for (int p = syllStart; p <= i; p++) {
-                    pattern.append(hs.get(p).tp.name());
-                }
-                Integer stressPos = IPA_STRESSES.get(pattern.toString());
+                String pattern = getStressPattern(hs, syllStart, i);
+                Integer stressPos = getStressPosByPattern(pattern);
                 if (stressPos == null) {
                     if (UNKNOWN_IPA_STRESSES != null) {
                         synchronized (UNKNOWN_IPA_STRESSES) {
-                            Set<String> unknownInputs = UNKNOWN_IPA_STRESSES.computeIfAbsent(pattern.toString(), k -> new HashSet<>());
+                            Set<String> unknownInputs = UNKNOWN_IPA_STRESSES.computeIfAbsent(pattern, k -> new HashSet<>());
                             if (unknownInputs.size() < MAX_UNKNOWN_IPA_STRESS_COUNT) {
                                 unknownInputs.add(huki.stream().map(Huk::toString).collect(Collectors.joining(" ")));
                             }
                         }
                     }
-                    int p = i - 1;
-                    while (p >= 0 && !hs.get(p).spaceAfter && hs.get(p).tp != TYPE.H) {
-                        p--;
-                    }
-                    if (p >= 0 && hs.get(p).tp == TYPE.H) {
-                        hs.get(i - 1).ipaStressBefore = true;
-                    } else {
-                        hs.get(p + 1).ipaStressBefore = true;
-                    }
+                    hs.get(getUnknownStressPos(hs, i)).ipaStressBefore = true;
                 } else {
                     hs.get(syllStart + stressPos).ipaStressBefore = true;
                 }
@@ -120,6 +108,39 @@ public class ToStringIPA extends ToStringBase {
     @Override
     protected char getPadvojenyChar() {
         return 'ː';
+    }
+
+    /**
+     * Канвертуе гукі складу ў шаблон тыпаў гукаў.
+     */
+    protected String getStressPattern(List<HukChars> hs, int syllStart, int halIndex) {
+        StringBuilder pattern = new StringBuilder(halIndex - syllStart + 1);
+        for (int p = syllStart; p <= halIndex; p++) {
+            pattern.append(hs.get(p).tp.name());
+        }
+        return pattern.toString();
+    }
+
+    /**
+     * Вызначае пазіцыю націску па шаблоне з IPA_STRESSES.
+     */
+    protected Integer getStressPosByPattern(String pattern) {
+        return IPA_STRESSES.get(pattern);
+    }
+
+    /**
+     * Вызначае пазіцыю націску, калі шаблон не знойдзены ў IPA_STRESSES.
+     */
+    protected int getUnknownStressPos(List<HukChars> hs, int halIndex) {
+        int p = halIndex - 1;
+        while (p >= 0 && !hs.get(p).spaceAfter && hs.get(p).tp != TYPE.H) {
+            p--;
+        }
+        if (p >= 0 && hs.get(p).tp == TYPE.H) {
+            return halIndex - 1;
+        } else {
+            return p + 1;
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package org.alex73.fanetyka.impl.str;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -174,5 +175,47 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
         assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+    }
+
+    @Test
+    void stressPatternFromSounds() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "ɔbmra");
+        assertEquals("ZSJ", c.getStressPattern(hs, 1, 3));
+        assertEquals("HZSJH", c.getStressPattern(hs, 0, 4));
+    }
+
+    @Test
+    void stressPosByPattern() {
+        ToStringIPA c = new ToStringIPA();
+        assertEquals(0, c.getStressPosByPattern("ZH"));
+        assertEquals(1, c.getStressPosByPattern("HZH"));
+        assertEquals(2, c.getStressPosByPattern("HJZZH"));
+        assertNull(c.getStressPosByPattern("ZSZZH"));
+    }
+
+    @Test
+    void unknownStressPosAtStart() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "bɫa");
+        assertEquals(0, c.getUnknownStressPos(hs, hs.size() - 1));
+    }
+
+    @Test
+    void unknownStressPosAfterVowel() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "abɫa");
+        assertEquals(2, c.getUnknownStressPos(hs, hs.size() - 1));
+    }
+
+    @Test
+    void unknownStressPosAfterSpaceConsonant() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "k ba");
+        assertEquals(1, c.getUnknownStressPos(hs, hs.size() - 1));
+    }
+
+    private List<HukChars> parseHukChars(ToStringIPA c, String ipa) {
+        return IPAReader.parseIpa(ipa).stream().map(h -> c.new HukChars(h)).toList();
     }
 }

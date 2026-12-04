@@ -29,8 +29,6 @@ public class Fanetyka3 {
      * Create phonetic converted instance using config.
      * 
      * @param config        - config with conversion tables
-     * @param debugRuleName - which phonetic rule to debug. Some letters should be
-     *                      marked by () for debugging
      */
     public Fanetyka3(FanetykaConfig config) throws Exception {
         this.config = config;
