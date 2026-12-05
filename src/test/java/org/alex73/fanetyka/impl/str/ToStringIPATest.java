@@ -109,7 +109,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(0, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(0, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -120,7 +120,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.к)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(1, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -131,7 +131,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.к)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(1, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -142,7 +142,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.к, 0, Huk.PADZIEL_PRYSTAUKA)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(1, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -153,7 +153,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.к, 0, Huk.PADZIEL_KARANI)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(2, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(2, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -163,7 +163,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з, 0, Huk.PADZIEL_PRYNAZOUNIK)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(1, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -174,7 +174,7 @@ public class ToStringIPATest {
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.з)));
         hs.add(c.new HukChars(new Huk("", Huk.BAZAVY_HUK.а)));
-        assertEquals(1, c.getSyllStart(hs, hs.size() - 1));
+        assertEquals(1, c.getPatternStart(hs, hs.size() - 1));
     }
 
     @Test
@@ -183,6 +183,13 @@ public class ToStringIPATest {
         List<HukChars> hs = parseHukChars(c, "ɔbmra");
         assertEquals("ZSJ", c.getStressPattern(hs, 1, 3));
         assertEquals("HZSJH", c.getStressPattern(hs, 0, 4));
+    }
+
+    @Test
+    void stressPosForWords() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "s̱ʲaˈs̪t̪ra");
+        assertEquals("ZSJ", c.getStressPattern(hs, 0, 5));
     }
 
     @Test
