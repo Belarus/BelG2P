@@ -14,15 +14,20 @@ public class Fanetyka3Test {
     void prepositionBoundaryAllowsCrossWordAssimilation() throws Exception {
         FanetykaConfig config = new FanetykaConfig();
 
-        // Прыназоўнік "з" з мяжой PADZIEL_SLOVY | PADZIEL_PRYNAZOUNIK: сп* перакрочвае мяжу
+        // Прыназоўнік "з" з мяжой PADZIEL_SLOVY | PADZIEL_PRYNAZOUNIK
         Fanetyka3 fPrep = new Fanetyka3(config);
         fPrep.calcFanetyka(List.of("з", "пяці" + Constants.NACISK));
         assertEquals("s̱ʲ pʲaˈt͟͡sʲi", fPrep.toString(new ToStringIPA()));
 
-        // Звычайная мяжа слова: сп* не мае '+', таму 'с' застаецца цвёрдым
+        // Звычайная мяжа слова
         Fanetyka3 fWord = new Fanetyka3(config);
         fWord.calcFanetyka(List.of("ле" + Constants.NACISK + "с", "пяці" + Constants.NACISK));
         assertEquals("ˈlʲɛs̪ pʲaˈt͟͡sʲi", fWord.toString(new ToStringIPA()));
+
+        // Націск на мяжы каранёў
+        Fanetyka3 f3 = new Fanetyka3(config);
+        f3.calcFanetyka(List.of("фольксшту" + Constants.NACISK + "рмаўскі"));
+        assertEquals("fɔlʲkˈʂːt̪urmaws̪kʲi", f3.toString(new ToStringIPA()));
     }
 
     @Test

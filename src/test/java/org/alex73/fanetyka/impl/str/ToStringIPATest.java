@@ -186,10 +186,22 @@ public class ToStringIPATest {
     }
 
     @Test
-    void stressPosForWords() {
+    void stressPosForWord1() {
         ToStringIPA c = new ToStringIPA();
         List<HukChars> hs = parseHukChars(c, "s̱ʲaˈs̪t̪ra");
-        assertEquals("ZSJ", c.getStressPattern(hs, 0, 5));
+        assertEquals("ZHZZJH", c.getStressPattern(hs, 0, 5));
+        assertEquals(0, c.getStressPosByPattern("ZH"));
+        assertEquals(1, c.getStressPosByPattern("HZZJH"));
+        assertEquals("s̱ʲaˈs̪t̪ra", c.toString(IPAReader.parseIpa("s̱ʲaˈs̪t̪ra")));
+    }
+
+    @Test
+    void stressPosForWord2() {
+        ToStringIPA c = new ToStringIPA();
+        List<HukChars> hs = parseHukChars(c, "ˈws̱ʲix");
+        assertEquals("JZHZ", c.getStressPattern(hs, 0, 3));
+        assertEquals(0, c.getUnknownStressPos(hs, 2));
+        assertEquals("ˈws̱ʲix", c.toString(IPAReader.parseIpa("ˈws̱ʲix")));
     }
 
     @Test

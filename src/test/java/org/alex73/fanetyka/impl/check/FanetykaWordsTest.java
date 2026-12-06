@@ -11,9 +11,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class FanetykaWords {
+public class FanetykaWordsTest {
     Map<String, String> tests = Map.of(
-            "не ва ўсі´х", "nʲɛ ʋa ws̱ʲix"
+            "не ва ўсі´х", "nʲɛ ʋa ˈws̱ʲix"
     );
 
     @Test

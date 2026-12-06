@@ -79,7 +79,7 @@ public class ToStringIPA extends ToStringBase {
         for (int i = 0; i < hs.size(); i++) {
             HukChars h = hs.get(i);
             if (h.stress) {
-                // Знаходзім пачатковы індэкс кантэксту (пачатак слова/марфемы або папярэдні галосны)
+                // Знаходзім пачатковы індэкс кантэксту (пачатак слова/марфемы або папярэдняя галосная)
                 int patternStart = getPatternStart(hs, i);
                 // Складаем шаблон з тыпаў гукаў (H, J, S, Z) ад patternStart да націскнога гуку
                 String pattern = getStressPattern(hs, patternStart, i);
@@ -103,8 +103,7 @@ public class ToStringIPA extends ToStringBase {
             }
         }
 
-        // Адкідаем прагал у канцы — нельга рабіць гэта раней, бо пры праверках
-        // можа выкарыстоўвацца прыкмета канца слова
+        // Адкідаем прагал пасля апошняга гуку, каб не дадаваць лішні прагал у канцы радка
         if (!hs.isEmpty()) {
             hs.getLast().spaceAfter = false;
         }
@@ -174,7 +173,7 @@ public class ToStringIPA extends ToStringBase {
      * для пошуку ў {@link #IPA_STRESSES}.
      *
      * @param hs спіс прамежкавых элементаў {@link HukChars}
-     * @param patternStart пачатковы індэкс кантэксту (знойдзены ў {@link #getPatternStart})
+     * @param patternStart пачатковы індэкс кантэксту (знойдзены ў {@link #getPatternStart(List, int)})
      * @param halIndex індэкс націскнога гуку
      * @return радок з назваў тыпаў {@link TYPE}
      */
@@ -208,8 +207,9 @@ public class ToStringIPA extends ToStringBase {
      * <li>калі ў межах таго ж слова знойдзена папярэдняя галосная — націск
      * ставіцца перад адным зычным перад націскной галоснай
      * ({@code halIndex - 1});</li>
-     * <li>інакш (дасягнуты пачатак тэксту або слова) — націск ставіцца ў самым
-     * пачатку гэтага слова/паслядоўнасці ({@code p + 1}).</li>
+     * <li>інакш (дасягнуты пачатак слова або тэксту) — націск ставіцца ў самым
+     * пачатку гэтага слова/паслядоўнасці ({@code pos + 1} пасля прагалу або
+     * {@code 0} на пачатку тэксту).</li>
      * </ul>
      *
      * @param hs спіс прамежкавых элементаў {@link HukChars}
@@ -217,20 +217,24 @@ public class ToStringIPA extends ToStringBase {
      * @return індэкс элемента ў {@code hs}, перад якім трэба паставіць націск
      */
     protected int getUnknownStressPos(List<HukChars> hs, int halIndex) {
-        int p = halIndex - 1;
-        while (p >= 0 && !hs.get(p).spaceAfter && hs.get(p).tp != TYPE.H) {
-            p--;
+        for (int pos = halIndex - 1; pos >= 0; pos--) {
+            HukChars c = hs.get(pos);
+            if (c.spaceAfter) {
+                // першым сустрэўся пачатак слова
+                return pos + 1;
+            }
+            if (c.tp == TYPE.H) {
+                // першай сустрэлася галосная
+                return halIndex - 1;
+            }
         }
-        if (p >= 0 && hs.get(p).tp == TYPE.H) {
-            return halIndex - 1;
-        } else {
-            return p + 1;
-        }
+        // дайшлі да самага пачатку
+        return 0;
     }
 
     /**
      * Знаходзіць левую мяжу кантэксту (пачатковы індэкс {@code patternStart}) для
-     * пабудовы шаблону націску вакол націскнога гуку {@code halIndex}.
+     * пабудовы шаблону націску да націскнога гуку {@code halIndex}.
      * <p>
      * Рухаецца ад {@code halIndex - 1} назад:
      * <ul>
@@ -330,7 +334,7 @@ public class ToStringIPA extends ToStringBase {
     /** Табліца шаблонаў складовай мяжы: шаблон тыпаў гукаў -> пазіцыя знака {@code ˈ}. */
     private static final Map<String, Integer> IPA_STRESSES = new HashMap<>();
 
-    /** Сюды збіраюцца невядомыя шаблонаў націску, калі Map {@code null}). */
+    /** Сюды збіраюцца невядомыя шаблоны націску, калі гэтае поле не {@code null}. */
     public static Map<String, Set<String>> UNKNOWN_IPA_STRESSES;
     /** Колькі максімальна збіраць прыкладаў для аднаго невядомага шаблону ў {@link #UNKNOWN_IPA_STRESSES}. */
     public static int MAX_UNKNOWN_IPA_STRESS_COUNT = 10;

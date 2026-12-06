@@ -13,7 +13,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class FanetykaTestSpisu {
+public class FanetykaSpisTest {
     private final List<String> in;
     private final Set<String> excludes;
     public final List<String> noErrors = new ArrayList<>();
@@ -23,7 +23,7 @@ public class FanetykaTestSpisu {
      */
     @Test
     void spraudzana() throws Exception {
-        List<String> results = new FanetykaTestSpisu().test(null, null);
+        List<String> results = new FanetykaSpisTest().test(null, null);
         if (!results.isEmpty()) {
             for (String result : results) {
                 System.out.println(result);
@@ -39,7 +39,7 @@ public class FanetykaTestSpisu {
 
     List<String> load(String classpath) throws Exception {
         List<String> result = new ArrayList<>();
-        try (BufferedReader rd = new BufferedReader(new InputStreamReader(FanetykaTestSpisu.class.getResourceAsStream(classpath), StandardCharsets.UTF_8))) {
+        try (BufferedReader rd = new BufferedReader(new InputStreamReader(FanetykaSpisTest.class.getResourceAsStream(classpath), StandardCharsets.UTF_8))) {
             String s;
             while ((s = rd.readLine()) != null) {
                 result.add(s);
@@ -83,7 +83,7 @@ public class FanetykaTestSpisu {
         return result;
     }
 
-    public FanetykaTestSpisu() throws Exception {
+    public FanetykaSpisTest() throws Exception {
         in = load("spraudzana.txt");
         excludes = new HashSet<>(load("spraudzanaSkip.txt"));
     }

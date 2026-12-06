@@ -5,8 +5,6 @@ import java.util.List;
 
 import org.alex73.fanetyka.Constants;
 import org.alex73.fanetyka.impl.str.ToStringIPA;
-import org.alex73.fanetyka.impl.str.ToStringIPA2TTS;
-import org.alex73.fanetyka.impl.str.ToStringSkolny;
 
 /**
  * Абгортка для фанетычнага пераўтварэння адвольнага тэксту са знакамі прыпынку і прагаламі.
@@ -30,10 +28,6 @@ public class FanetykaText {
 
     /** Выніковая транскрыпцыя ў стандарце IPA. */
     public String ipa = "";
-    /** Выніковая транскрыпцыя ў школьнай натацыі. */
-    public String skola = "";
-    /** Выніковая транскрыпцыя ў фармаце IPA для сінтэзу маўлення (TTS). */
-    public String ipa2tts = "";
     /** Спіс HTML-тлумачэнняў фанетычных змен для кожнай апрацаванай групы слоў. */
     public List<String> why = new ArrayList<>();
 
@@ -105,15 +99,11 @@ public class FanetykaText {
         f.calcFanetyka(new ArrayList<>(words));
         words.clear();
         ipa += f.toString(new ToStringIPA());
-        skola += f.toString(new ToStringSkolny());
-        ipa2tts += f.toString(new ToStringIPA2TTS());
         why.add(f.logPhenomenon.dump());
     }
 
     private void appendChar(char c) {
         ipa += c;
-        skola += c;
-        ipa2tts += c;
     }
 
     /**
@@ -123,11 +113,5 @@ public class FanetykaText {
     boolean isLetter(char c) {
         c = Character.toLowerCase(c);
         return ("ёйцукенгшўзх'фывапролджэячсмітьбюґ|-" + Constants.APOSTRAF + Constants.NACISK).indexOf(c) >= 0;
-    }
-
-    public static void main(String[] a) throws Exception {
-        String text = "лё кі.";// new String(System.in.readAllBytes());
-        FanetykaText t = new FanetykaText(text);
-        System.out.println(t.skola);
     }
 }
