@@ -30,6 +30,7 @@ public class FanetykaText {
     public String ipa = "";
     /** Спіс HTML-тлумачэнняў фанетычных змен для кожнай апрацаванай групы слоў. */
     public List<String> why = new ArrayList<>();
+    public List<String> processedRules = new ArrayList<>();
 
     /**
      * Выконвае разбор і фанетычную канвертацыю ўсяго перададзенага тэксту.
@@ -100,6 +101,7 @@ public class FanetykaText {
         words.clear();
         ipa += f.toString(new ToStringIPA());
         why.add(f.logPhenomenon.dump());
+        processedRules.addAll(f.logPhenomenon.processedRules);
     }
 
     private void appendChar(char c) {
